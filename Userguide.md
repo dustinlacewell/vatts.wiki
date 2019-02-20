@@ -12,6 +12,32 @@ If you only use Lua, don't worry! Any component can be used independently. To de
 - Breaking up the mod into multiple files and using the Lua Bundler to put them back together
 - Finally porting the mod to Typescript and seeing the full pipeline at work
 
+## Table of Contents
+
+- [Vatts Project Layout](https://github.com/dustinlacewell/vatts/wiki/Userguide#vatts-project-layout)
+    - [Object Scripts](https://github.com/dustinlacewell/vatts/wiki/Userguide#object-scripts)
+- [Vatts Commands](https://github.com/dustinlacewell/vatts/wiki/Userguide#vatts-commands)
+- [Example Sources](https://github.com/dustinlacewell/vatts/wiki/Userguide#example-sources)
+- [Single-file Global Script](https://github.com/dustinlacewell/vatts/wiki/Userguide#single-file-global-script)
+    - [Simple Version](https://github.com/dustinlacewell/vatts/wiki/Userguide#simple-version)
+    - [Advanced Version](https://github.com/dustinlacewell/vatts/wiki/Userguide#advanced-version)
+        - [Command Parsing](https://github.com/dustinlacewell/vatts/wiki/Userguide#command-parsing)
+        - [Game Logic](https://github.com/dustinlacewell/vatts/wiki/Userguide#game-logic)
+        - [Command Handlers](https://github.com/dustinlacewell/vatts/wiki/Userguide#command-handlers)
+        - [Putting It All Together](https://github.com/dustinlacewell/vatts/wiki/Userguide#putting-it-all-together)
+- [Lua Bundling](https://github.com/dustinlacewell/vatts/wiki/Userguide#lua-bundling)
+    - [lua/global/commands.lua](https://github.com/dustinlacewell/vatts/wiki/Userguide#luaglobalcommandslua)
+    - [lua/global/logic.lua](https://github.com/dustinlacewell/vatts/wiki/Userguide#luagloballogiclua)
+    - [lua/global/index.lua](https://github.com/dustinlacewell/vatts/wiki/Userguide#luaglobalindexlua)
+    - [Running The Bundler](https://github.com/dustinlacewell/vatts/wiki/Userguide#running-the-bundler)
+    - [Sharing Code](https://github.com/dustinlacewell/vatts/wiki/Userguide#sharing-code)
+- [Using Typescript](https://github.com/dustinlacewell/vatts/wiki/Userguide#using-typescript)
+    - [Type Definitions](https://github.com/dustinlacewell/vatts/wiki/Userguide#type-definitions)
+    - [ts/commands.ts](https://github.com/dustinlacewell/vatts/wiki/Userguide#tscommandsts)
+    - [ts/logic.ts](https://github.com/dustinlacewell/vatts/wiki/Userguide#tslogicts)
+    - [ts/global.ts](https://github.com/dustinlacewell/vatts/wiki/Userguide#tsglobalts)
+    - [Compiling And Running](https://github.com/dustinlacewell/vatts/wiki/Userguide#compiling-and-running)
+
 ## Vatts Project Layout
 
 To begin, create a folder for the mod and open it within VSCode. This will be the workspace root.
@@ -27,6 +53,10 @@ These are just the default locations. Check the configuration reference for opti
 When Vatts bundles a multi-file Lua mod such as `lua/global/index.lua`, by default, it will place the bundle at `ttslua/global.ttslua` - exactly where it needs to be to send to TTS. Similarly, when Vatts compiles a Typescript mod such as `ts/global.ts`, by default, it will place the resulting lua files into `lua/global/` - exactly where they need to be to be bundled.
 
 As you can see the output from one step, is the input to the other, with the final destination being TTS (or the Workshop). The rest of this guide will demonstrate how this happens in more detail.
+
+### Object Scripts
+
+Even though we wont use any object scripts in this example mod - they work the same way as the Global script. Add additional entries to `vatts.tts.game-scripts` for any additional object scripts you need.
 
 ## Vatts Commands
 
@@ -81,10 +111,6 @@ end
 Now the reply is sent at the correct time:
 
 ![](./images/userguide/onchat-2.png)
-
-#### Object Scripts
-
-Even though we wont use any object scripts in this example mod - they work the same way as the Global script. Add additional entries to `vatts.tts.game-scripts` for any additional object scripts you need.
 
 ### Simple Version
 
@@ -602,7 +628,7 @@ Once you've moved the shared code, simply update any relevant `require()` calls 
 
 Typescript has the potential to speed up mod development by saving us from numerous issues long before our code is sent to TTS. Often we will be warned of mistakes right as we are typing them. Let's port our mod to Typescript!
 
-All Typescript code will live inside the `src/` folder within our workspace so go ahead and create it.
+All Typescript code will live inside the `ts/` folder within our workspace so go ahead and create it.
 
 ### Type Definitions
 
@@ -637,7 +663,7 @@ declare class Wait {
 ```
 This tells the Typescript compiler about all the functions and namespaces from the Lua runtime that we'll be using. If we didn't add these, Typescript compiler would warn us we were calling undefined functions and the like.
 
-### src/commands.ts
+### ts/commands.ts
 
 To warm up let's start with porting the `parseArgs`:
 
@@ -713,7 +739,7 @@ export function handleMessage(message: string, sender: any, default_handler: any
 }
 ```
 
-### src/logic.ts
+### ts/logic.ts
 
 Simply to show off additional Typescript features, we implement the game logic as a class.
 
@@ -767,7 +793,7 @@ export class GuessingGame {
 }
 ```
 
-### src/global.ts
+### ts/global.ts
 
 Finally we bring it all together in our new `global.ts`:
 
@@ -796,9 +822,9 @@ function onChat(message: string, sender: any) {
 
 By importing the modules we get access to their exports. We instantiate `game` as a new `logic.GuessingGame`. `onChat` uses `Wait.frames` to wait 1 frame before sending chat text to our command handler. Much like the Lua version before.
 
-## Compiling and Running
+### Compiling and Running
 
-With `src/commands.ts`, `src/logic.ts`, and `src/global.tts` in place we can finally transpile our code to Lua. Go ahead and execute the the `VATTS: Compile` command. This should create a `lua/global` folder. You can look at the Lua source files to see the results of the transpilation. Pretty cool.
+With `ts/commands.ts`, `ts/logic.ts`, and `ts/global.tts` in place we can finally transpile our code to Lua. Go ahead and execute the the `VATTS: Compile` command. This should create a `lua/global` folder. You can look at the Lua source files to see the results of the transpilation. Pretty cool.
 
 You'll notice that the Lua code was placed in exactly the same place as our Lua code from before. This means that we can go ahead and bundle it too. Go ahead and run the `VATTS: Bundle` command. If that was successful, you should now have a `ttslua/global.tts` file containing all of the Lua code.
 
