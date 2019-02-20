@@ -612,9 +612,9 @@ Notice that `index.lua` utilizes the `require()` function to import the other tw
 
 Even though it is much more convinent to keep our mod in multiple Lua modules, Tabletop can only accept a single Lua script per GUID. Ouch! Vatts' Lua Bundler can take our Lua modules and combine them back into a single file that we can send over.
 
-When we execute the `TTS: Bundle` or `TTS: Bundle (Debug)` palette commands, Vatts will bundle our `lua/global/index.lua` file and all the related files into `ttslua/global.ttslua`. This is exactly where we need it to be in order to send it to TTS with the `TTS: Update` command. In fact, Vatts will bundle every sub-directory within `lua/` this way. This means you can organize your Object scripts this way too.
+When we execute the `VATTS: Bundle` palette command, Vatts will bundle our `lua/global/index.lua` file and all the related files into `ttslua/global.ttslua`. This is exactly where we need it to be in order to send it to TTS with the `VATTS: Update` command. In fact, Vatts will bundle every sub-directory within `lua/` this way. This means you can organize your Object scripts this way too.
 
-As a convinence, the `TTS: Bundle and Update` command will perform both commands in sequence!
+As a convinence, the `VATTS: Bundle and Update` command will perform both commands in sequence!
 
 ### Sharing Code
 
